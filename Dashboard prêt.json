@@ -1,0 +1,215 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "liveNow": true,
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Total Cas",
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 0,
+        "y": 0
+      },
+      "datasource": "PostgreSQL",
+      "targets": [
+        {
+          "rawSql": "SELECT SUM(cas) FROM cas_epidemio"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Total Décès",
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 6,
+        "y": 0
+      },
+      "datasource": "PostgreSQL",
+      "targets": [
+        {
+          "rawSql": "SELECT SUM(deces) FROM cas_epidemio"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Total Guérisons",
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 12,
+        "y": 0
+      },
+      "datasource": "PostgreSQL",
+      "targets": [
+        {
+          "rawSql": "SELECT SUM(gueris) FROM cas_epidemio"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Taux Mortalité",
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 18,
+        "y": 0
+      },
+      "datasource": "PostgreSQL",
+      "targets": [
+        {
+          "rawSql": "SELECT ROUND((SUM(deces)::numeric / NULLIF(SUM(cas),0))*100,2) FROM cas_epidemio"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Evolution des Cas",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 4
+      },
+      "datasource": "PostgreSQL",
+      "targets": [
+        {
+          "rawSql": "SELECT date AS time, cas FROM cas_epidemio ORDER BY date"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Décès vs Guérisons",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 4
+      },
+      "datasource": "PostgreSQL",
+      "targets": [
+        {
+          "rawSql": "SELECT date AS time, deces, gueris FROM cas_epidemio ORDER BY date"
+        }
+      ]
+    },
+    {
+      "type": "barchart",
+      "title": "Cas par Région",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 12
+      },
+      "datasource": "PostgreSQL",
+      "targets": [
+        {
+          "rawSql": "SELECT region, SUM(cas) FROM cas_epidemio GROUP BY region"
+        }
+      ]
+    },
+    {
+      "type": "piechart",
+      "title": "Répartition des Cas",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 12
+      },
+      "datasource": "PostgreSQL",
+      "targets": [
+        {
+          "rawSql": "SELECT region, SUM(cas) FROM cas_epidemio GROUP BY region"
+        }
+      ]
+    },
+    {
+      "type": "heatmap",
+      "title": "Heatmap Température / Cas",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 20
+      },
+      "datasource": "PostgreSQL",
+      "targets": [
+        {
+          "rawSql": "SELECT temperature, cas FROM climat_satellite c JOIN cas_epidemio e ON DATE(c.date)=DATE(e.date)"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Précipitations",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 20
+      },
+      "datasource": "PostgreSQL",
+      "targets": [
+        {
+          "rawSql": "SELECT date AS time, precipitation FROM climat_satellite ORDER BY date"
+        }
+      ]
+    },
+    {
+      "type": "geomap",
+      "title": "Carte RDC Temps Réel",
+      "gridPos": {
+        "h": 12,
+        "w": 24,
+        "x": 0,
+        "y": 28
+      },
+      "datasource": "PostgreSQL",
+      "targets": [
+        {
+          "rawSql": "SELECT lat, lon, region, cas FROM cas_epidemio"
+        }
+      ]
+    }
+  ],
+  "refresh": "5s",
+  "schemaVersion": 38,
+  "style": "dark",
+  "tags": [
+    "epidemiologie",
+    "oms",
+    "rdc",
+    "surveillance"
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "region",
+        "type": "query",
+        "datasource": "PostgreSQL",
+        "query": "SELECT DISTINCT region FROM cas_epidemio"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-30d",
+    "to": "now"
+  },
+  "timezone": "",
+  "title": "OMS RDC - Surveillance Epidemiologique",
+  "version": 1
+}
